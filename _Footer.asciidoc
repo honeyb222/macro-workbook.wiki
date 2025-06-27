@@ -1,0 +1,41 @@
+Sub 재정렬_책무_세부_법령()
+
+    Dim ws As Worksheet
+    Set ws = ActiveSheet
+    
+    Dim outputRow As Long: outputRow = 13  ' 출력 시작행 (P13)
+    Dim lastRow As Long
+    lastRow = ws.Cells(ws.Rows.Count, "B").End(xlUp).Row
+    
+    Dim i As Long
+    Dim currentTask As String
+    Dim currentLaw As String
+    
+    For i = 13 To lastRow
+        If ws.Cells(i, "B").Value <> "" Then
+            ' 새로운 책무 시작
+            currentTask = ws.Cells(i, "B").Value
+            currentLaw = ws.Cells(i, "F").Value
+            
+            ' 책무 + 법령을 출력
+            ws.Cells(outputRow, "P").Value = currentTask
+            ws.Cells(outputRow, "Q").Value = currentLaw
+            outputRow = outputRow + 1
+            
+            ' 세부 출력
+            If ws.Cells(i, "C").Value <> "" Then
+                ws.Cells(outputRow, "P").Value = ws.Cells(i, "C").Value
+                outputRow = outputRow + 1
+            End If
+        Else
+            ' 계속된 세부 출력
+            If ws.Cells(i, "C").Value <> "" Then
+                ws.Cells(outputRow, "P").Value = ws.Cells(i, "C").Value
+                outputRow = outputRow + 1
+            End If
+        End If
+    Next i
+
+    MsgBox "정상적으로 정렬되었습니다!", vbInformation
+
+End Sub
