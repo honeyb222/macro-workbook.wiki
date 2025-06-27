@@ -1,0 +1,73 @@
+Sub FormatExcelFilesWithOptions()
+    Dim fd As FileDialog
+    Dim wb As Workbook
+    Dim ws As Worksheet
+    Dim selectedPath As Variant
+    Dim viewMode As VbMsgBoxResult
+    Dim zoomInput As Variant
+    Dim zoomValue As Long
+    Dim firstSheet As Worksheet
+
+    ' 보기 모드 선택
+    viewMode = MsgBox("페이지 보기 모드를 선택하세요:" & vbCrLf & vbCrLf & _
+                      "예(Y): '페이지 나누기 미리보기'" & vbCrLf & _
+                      "아니오(N): '기본 보기'", _
+                      vbYesNoCancel + vbQuestion, "보기 모드 선택")
+    If viewMode = vbCancel Then Exit Sub
+
+    ' 배율 입력
+    zoomInput = InputBox("배율을 입력하세요 (예: 100)", "배율 설정", "100")
+    If zoomInput = "" Then Exit Sub
+    If Not IsNumeric(zoomInput) Then
+        MsgBox "숫자만 입력하세요.", vbExclamation
+        Exit Sub
+    End If
+    zoomValue = CLng(zoomInput)
+
+    ' 파일 선택
+    Set fd = Application.FileDialog(msoFileDialogFilePicker)
+    With fd
+        .Title = "엑셀 파일을 선택하세요 (여러 개 가능)"
+        .AllowMultiSelect = True
+        .Filters.Clear
+        .Filters.Add "Excel Files", "*.xls; *.xlsx; *.xlsm"
+        If .Show <> -1 Then Exit Sub
+    End With
+
+    Application.ScreenUpdating = False
+    Application.DisplayAlerts = False
+
+    For Each selectedPath In fd.SelectedItems
+        Set wb = Workbooks.Open(selectedPath)
+        Set firstSheet = wb.Sheets(1)
+
+        ' 활성화 창 전환
+        wb.Windows(1).Activate
+
+        For Each ws In wb.Worksheets
+            ws.Activate
+
+            With ActiveWindow
+                .Zoom = zoomValue
+                If viewMode = vbYes Then
+                    .View = xlPageBreakPreview
+                Else
+                    .View = xlNormalView
+                End If
+                .ScrollRow = 1
+                .ScrollColumn = 1
+            End With
+        Next ws
+
+        firstSheet.Activate
+        wb.Save
+        wb.Close SaveChanges:=True
+    Next selectedPath
+
+    Application.ScreenUpdating = True
+    Application.DisplayAlerts = True
+
+    MsgBox "모든 파일 처리가 완료되었습니다!", vbInformation
+End Sub
+
+
