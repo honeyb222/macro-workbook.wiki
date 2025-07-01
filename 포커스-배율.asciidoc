@@ -46,10 +46,12 @@ Sub FormatExcelFilesWithOptions()
 
         For Each ws In wb.Worksheets
             ws.Activate
-            wb.Windows(1).Activate ' 다시 한번 창 포커싱 안전 확보
-            ws.Cells(1, 1).Select ' 오류 방지를 위해 창 활성화 후 Select
+            wb.Windows(1).Activate ' 다시 창 포커싱
+            ws.Cells(1, 1).Select
 
             With ActiveWindow
+                .ScrollRow = 1
+                .ScrollColumn = 1
                 .Zoom = zoomValue
                 If viewMode = vbYes Then
                     .View = xlPageBreakPreview
@@ -59,9 +61,14 @@ Sub FormatExcelFilesWithOptions()
             End With
         Next ws
 
-        ' 저장 시 첫 시트에 포커스
+        ' 저장 직전: 첫 번째 시트에서도 동일하게 적용
         firstSheet.Activate
+        wb.Windows(1).Activate
         firstSheet.Cells(1, 1).Select
+        With ActiveWindow
+            .ScrollRow = 1
+            .ScrollColumn = 1
+        End With
 
         wb.Save
         wb.Close SaveChanges:=True
