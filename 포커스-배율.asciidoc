@@ -41,11 +41,13 @@ Sub FormatExcelFilesWithOptions()
         Set wb = Workbooks.Open(selectedPath)
         Set firstSheet = wb.Sheets(1)
 
-        ' 활성화 창 전환
+        ' 활성 창 지정
         wb.Windows(1).Activate
 
         For Each ws In wb.Worksheets
             ws.Activate
+            wb.Windows(1).Activate ' 다시 한번 창 포커싱 안전 확보
+            ws.Cells(1, 1).Select ' 오류 방지를 위해 창 활성화 후 Select
 
             With ActiveWindow
                 .Zoom = zoomValue
@@ -54,12 +56,13 @@ Sub FormatExcelFilesWithOptions()
                 Else
                     .View = xlNormalView
                 End If
-                .ScrollRow = 1
-                .ScrollColumn = 1
             End With
         Next ws
 
+        ' 저장 시 첫 시트에 포커스
         firstSheet.Activate
+        firstSheet.Cells(1, 1).Select
+
         wb.Save
         wb.Close SaveChanges:=True
     Next selectedPath
@@ -69,5 +72,3 @@ Sub FormatExcelFilesWithOptions()
 
     MsgBox "모든 파일 처리가 완료되었습니다!", vbInformation
 End Sub
-
-
